@@ -1,0 +1,2 @@
+Training failed at epoch 5 due to GPU memory limitations.
+Check system requirements 
