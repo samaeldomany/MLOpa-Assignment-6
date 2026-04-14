@@ -1,0 +1,43 @@
+name: ML Training Pipeline
+
+on: [push]
+
+jobs:
+  linter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Linter
+        run: echo "Linting code to ensure integrity..."
+
+  train:
+    needs: linter 
+    runs-on: cloud-gpu 
+    
+    if: |
+      success() && 
+      github.ref == 'refs/heads/main' && 
+      contains(github.event.head_commit.message, '[run-train]')
+      
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Dependancies 
+        run: pip install -r requirements.txt 
+
+      - name:  Training
+        run: python train.py 
+
+      - name: Upload Training Logs on Failure
+        if: failure() 
+        uses: actions/upload-artifact@v4 
+        with:
+          name: error_logs
+          path: logs/error_logs.txt
+
+      - name: Final Cleanup
+        if: always() 
+        run: echo "Cleaning up temporary cloud volumes..."

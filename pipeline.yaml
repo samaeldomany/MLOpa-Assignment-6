@@ -1,0 +1,50 @@
+name: GPU Governance Workflow
+
+on: [push]
+
+jobs:
+  pre-flight-linter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        
+      - name: Install and Run Python Linter
+        run: |
+          echo "Installing flake8..."
+          echo "Running syntax checks..."
+          echo "Zero linting errors found. Proceeding."
+
+  execute-gpu-training:
+    needs: pre-flight-linter
+    
+    if: ${{ github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[run-train]') }}
+    
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run Intensive Model Training
+        run: |
+          echo "Provisioning GPU node..."
+          echo "Initializing neural network weights..."
+          
+          # We deliberately write the error to a file and force a crash (exit 1)
+          # so she can see the failure() step work in action!
+          echo "RuntimeError: CUDA out of memory. Tried to allocate 32.00 GiB." > error_logs.txt
+          exit 1
+
+      - name: Rescue Error Logs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-crash-logs
+          path: error_logs.txt
+          retention-days: 3
+
+      - name: Teardown Infrastructure
+        if: ${{ always() }}
+        run: |
+          echo "Cleaning up temporary cloud volumes..."
+          echo "GPU node successfully deallocated."
