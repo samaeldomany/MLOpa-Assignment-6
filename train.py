@@ -9,7 +9,7 @@ def run_training():
     
     with open("logs/error_logs.txt", "w") as f: 
         f.write("Training failed at epoch 5 due to GPU memory limitations.\n")
-        f.write("Check system requirements for 'cloud-gpu'.\n")
+        f.write("Check system requirements \n")
     
     exit(1) 
 
